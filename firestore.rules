@@ -1,0 +1,314 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'abrhamasrat206@gmail.com'
+      );
+    }
+
+    function hasValidStudentId(val) {
+      return val is string && val.size() >= 3 && val.size() <= 40 && val.matches('^[a-zA-Z0-9/\\-]+$');
+    }
+
+    // Entity Validators
+    function isValidStudentAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'studentId', 'departmentId', 'campus',
+          'academicYear', 'semester', 'themeMode', 'textScale',
+          'reduceMotion', 'highContrast', 'pushEnabled', 'biometricEnabled',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'studentId', 'departmentId', 'campus',
+          'academicYear', 'semester', 'themeMode', 'textScale',
+          'reduceMotion', 'highContrast', 'pushEnabled', 'biometricEnabled',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        hasValidStudentId(data.studentId) &&
+        isValidId(data.departmentId) && data.departmentId.size() >= 2 && data.departmentId.size() <= 64 &&
+        data.campus in ['Main Campus', 'Abaya Campus', 'Chamo Campus', 'Kulfo Campus', 'Nech Sar Campus', 'Sawla Campus'] &&
+        data.academicYear is string && data.academicYear.size() >= 2 && data.academicYear.size() <= 20 &&
+        data.semester in ['Semester I', 'Semester II', 'Summer'] &&
+        data.themeMode in ['light', 'dark', 'system'] &&
+        data.textScale in ['default', 'lg', 'xl'] &&
+        data.reduceMotion is bool &&
+        data.highContrast is bool &&
+        data.pushEnabled is bool &&
+        data.biometricEnabled is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateVerification(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'emailVerified', 'phone', 'phoneVerified',
+          'deviceRecoveryId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'emailVerified', 'phone', 'phoneVerified',
+          'deviceRecoveryId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.emailVerified is bool &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24 && data.phone.matches('^\\+?[0-9\\-\\s]{7,24}$') &&
+        data.phoneVerified is bool &&
+        data.deviceRecoveryId is string && data.deviceRecoveryId.size() >= 8 && data.deviceRecoveryId.size() <= 128 && data.deviceRecoveryId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMaterialFolder(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'name', 'category', 'departmentId', 'courseCode', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'category', 'departmentId', 'courseCode', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.category in ['Lecture Notes', 'Past Exams', 'Lab Manuals', 'Course Materials', 'Custom'] &&
+        isValidId(data.departmentId) && data.departmentId.size() >= 2 && data.departmentId.size() <= 64 &&
+        data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudyMaterial(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'folderId', 'title', 'courseCode', 'departmentId',
+          'fileName', 'fileType', 'fileSizeBytes', 'notes', 'starred',
+          'cachedOffline', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'folderId', 'title', 'courseCode', 'departmentId',
+          'fileName', 'fileType', 'fileSizeBytes', 'notes', 'starred',
+          'cachedOffline', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        isValidId(data.folderId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+        isValidId(data.departmentId) && data.departmentId.size() >= 2 && data.departmentId.size() <= 64 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 140 &&
+        data.fileType is string && data.fileType.size() >= 1 && data.fileType.size() <= 80 &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 52428800 &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.starred is bool &&
+        data.cachedOffline is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAssignmentSubmission(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'assignmentId', 'courseCode', 'courseTitle', 'departmentId',
+          'title', 'fileName', 'fileType', 'fileSizeBytes', 'status',
+          'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'assignmentId', 'courseCode', 'courseTitle', 'departmentId',
+          'title', 'fileName', 'fileType', 'fileSizeBytes', 'status',
+          'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        isValidId(data.assignmentId) && data.assignmentId.size() <= 64 &&
+        data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+        data.courseTitle is string && data.courseTitle.size() >= 2 && data.courseTitle.size() <= 120 &&
+        isValidId(data.departmentId) && data.departmentId.size() >= 2 && data.departmentId.size() <= 64 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 140 &&
+        data.fileType is string && data.fileType.size() >= 1 && data.fileType.size() <= 80 &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 52428800 &&
+        data.status in ['Submitted', 'Graded'] &&
+        data.notes is string && data.notes.size() <= 600 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAcademicNotification(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'title', 'body', 'category', 'departmentId', 'read', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'title', 'body', 'category', 'departmentId', 'read', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 400 &&
+        data.category in ['Schedule', 'Grade', 'Deadline', 'Campus'] &&
+        isValidId(data.departmentId) && data.departmentId.size() >= 2 && data.departmentId.size() <= 64 &&
+        data.read is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidStudentAccount(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidStudentAccount(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'studentId', 'departmentId', 'campus', 'academicYear',
+            'semester', 'themeMode', 'textScale', 'reduceMotion', 'highContrast',
+            'pushEnabled', 'biometricEnabled', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(docId) && docId == 'verification' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(docId) && docId == 'verification' && isOwner(userId) &&
+          isValidPrivateVerification(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(docId) && docId == 'verification' && isOwner(userId) &&
+          isValidPrivateVerification(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'emailVerified', 'phone', 'phoneVerified', 'deviceRecoveryId', 'updatedAt'
+          ]);
+        allow delete: if isValidId(docId) && docId == 'verification' && isOwner(userId);
+      }
+
+      match /folders/{folderId} {
+        allow get: if isValidId(folderId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(folderId) && isOwner(userId) &&
+          isValidMaterialFolder(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(folderId) && isValidMaterialFolder(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'category', 'departmentId', 'courseCode', 'updatedAt'
+            ]))
+          );
+        allow delete: if isValidId(folderId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /materials/{materialId} {
+        allow get: if isValidId(materialId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(materialId) && isOwner(userId) &&
+          isValidStudyMaterial(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          exists(/databases/$(database)/documents/users/$(userId)/folders/$(incoming().folderId));
+        allow update: if isValidId(materialId) && isValidStudyMaterial(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)/folders/$(incoming().folderId)) && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+              'folderId', 'title', 'courseCode', 'departmentId', 'notes', 'starred', 'cachedOffline', 'updatedAt'
+            ]))
+          );
+        allow delete: if isValidId(materialId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /submissions/{submissionId} {
+        allow get: if isValidId(submissionId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(submissionId) && isOwner(userId) &&
+          isValidAssignmentSubmission(incoming(), userId) &&
+          incoming().status == 'Submitted' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(submissionId) && isValidAssignmentSubmission(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().assignmentId == existing().assignmentId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && existing().status != 'Graded' && incoming().status == 'Submitted' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'fileName', 'fileType', 'fileSizeBytes', 'notes', 'updatedAt'
+              ]))
+          );
+        allow delete: if isValidId(submissionId) && ((isOwner(userId) && existing().status != 'Graded') || isAdmin());
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(notificationId) && isOwner(userId) &&
+          isValidAcademicNotification(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(notificationId) && isValidAcademicNotification(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']))
+          );
+        allow delete: if isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

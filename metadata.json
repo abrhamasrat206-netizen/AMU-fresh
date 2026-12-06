@@ -1,0 +1,6 @@
+{
+  "name": "Arba Minch University Portal",
+  "description": "Arba Minch University student hub with verified email & mobile access, course schedules, grades, department navigation, folder materials, mobile assignment uploads, cloud sync, and offline PWA mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

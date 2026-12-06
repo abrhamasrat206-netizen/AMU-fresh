@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Arba Minch University Crest">
+  <rect width="512" height="512" rx="112" fill="#0F766E" />
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="#99F6E4" stroke-opacity="0.35" stroke-width="8" />
+  <path d="M256 108L116 174l140 66 140-66-140-66z" fill="#F8FAFC" />
+  <path d="M164 218v88c0 34 41 64 92 64s92-30 92-64v-88l-92 43-92-43z" fill="#CCFBF1" />
+  <path d="M368 192v96" stroke="#F59E0B" stroke-width="14" stroke-linecap="round" />
+  <circle cx="368" cy="304" r="14" fill="#F59E0B" />
+  <path d="M148 386c34-16 74-16 108 0 34-16 74-16 108 0" fill="none" stroke="#5EEAD4" stroke-width="14" stroke-linecap="round" />
+</svg>

@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "StudentAccount": {
+      "title": "StudentAccount",
+      "description": "Personalized Arba Minch University student profile, theme, accessibility, and sync preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "studentId": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-zA-Z0-9/\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "campus": { "type": "string", "enum": ["Main Campus", "Abaya Campus", "Chamo Campus", "Kulfo Campus", "Nech Sar Campus", "Sawla Campus"] },
+        "academicYear": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "semester": { "type": "string", "enum": ["Semester I", "Semester II", "Summer"] },
+        "themeMode": { "type": "string", "enum": ["light", "dark", "system"] },
+        "textScale": { "type": "string", "enum": ["default", "lg", "xl"] },
+        "reduceMotion": { "type": "boolean" },
+        "highContrast": { "type": "boolean" },
+        "pushEnabled": { "type": "boolean" },
+        "biometricEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "studentId",
+        "departmentId",
+        "campus",
+        "academicYear",
+        "semester",
+        "themeMode",
+        "textScale",
+        "reduceMotion",
+        "highContrast",
+        "pushEnabled",
+        "biometricEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateVerification": {
+      "title": "PrivateVerification",
+      "description": "Isolated PII document storing verified email, verified mobile phone, and device recovery metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "emailVerified": { "type": "boolean" },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24, "pattern": "^\\+?[0-9\\-\\s]{7,24}$" },
+        "phoneVerified": { "type": "boolean" },
+        "deviceRecoveryId": { "type": "string", "minLength": 8, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "emailVerified",
+        "phone",
+        "phoneVerified",
+        "deviceRecoveryId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MaterialFolder": {
+      "title": "MaterialFolder",
+      "description": "Folder-like organization container for categorizing lecture notes, past exams, and course materials.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Lecture Notes", "Past Exams", "Lab Manuals", "Course Materials", "Custom"] },
+        "departmentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "category", "departmentId", "courseCode", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Academic document metadata organized inside a folder with offline caching flag.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "folderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "departmentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "fileType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fileSizeBytes": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "starred": { "type": "boolean" },
+        "cachedOffline": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "folderId",
+        "title",
+        "courseCode",
+        "departmentId",
+        "fileName",
+        "fileType",
+        "fileSizeBytes",
+        "notes",
+        "starred",
+        "cachedOffline",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Submitted student assignment record uploaded from mobile or desktop.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "courseTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "fileType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fileSizeBytes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Submitted", "Graded"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "assignmentId",
+        "courseCode",
+        "courseTitle",
+        "departmentId",
+        "title",
+        "fileName",
+        "fileType",
+        "fileSizeBytes",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademicNotification": {
+      "title": "AcademicNotification",
+      "description": "Synced academic push notification entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "category": { "type": "string", "enum": ["Schedule", "Grade", "Deadline", "Campus"] },
+        "departmentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "body", "category", "departmentId", "read", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentAccount" },
+      "description": "Student account settings, department affiliation, accessibility & theme preferences."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateVerification" },
+      "description": "Isolated PII storage for verified email, verified phone, and device recovery ID."
+    },
+    "/users/{userId}/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/MaterialFolder" },
+      "description": "User-organized folders for lecture notes, exams, and course materials."
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Academic study materials inside user folders."
+    },
+    "/users/{userId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Submitted student assignments uploaded from mobile or desktop."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AcademicNotification" },
+      "description": "Academic push notification history and read state."
+    }
+  }
+}
